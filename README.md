@@ -125,8 +125,8 @@ Do not treat earlier frontend commits as proof of new full-stack work. Update th
 
 ## Links and submission
 
-- Semester-project repository: pending creation/verification.
-- Semester-project live deployment: pending verification.
+- Semester-project repository: https://github.com/mueedmak/campusfind-g01-project (public).
+- Semester-project live deployment: https://campusfind-g01-project.vercel.app (public; live database and authentication checks passed).
 - Semester-project video: pending recording (12–15 minutes, all three members speak). The old A3 video is not the project demo.
 
 See `docs/DEMO-AND-SUBMISSION.md`. Deadline in supplied brief: **6 December 2026, 11:59 PM**. Archive: `Project_G01_22i-1622_22i-1695_22i-7439.zip`. Run `npm run package` after final edits; the packager excludes node_modules, .next, .env, .git, local database files, and browser artifacts while including `.env.example` and ERD/API docs.

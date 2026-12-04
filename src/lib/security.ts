@@ -4,7 +4,8 @@ import { prisma } from "./prisma";
 import { AppError } from "./errors";
 export function checkOrigin(request: NextRequest) {
   const limit = request.nextUrl.pathname === "/api/upload" ? 2300000 : 65536;
-  if (Number(request.headers.get("content-length") || 0) > limit) throw new AppError(400, "Request is too large.");
+  if (Number(request.headers.get("content-length") || 0) > limit)
+    throw new AppError(400, "Request is too large.");
   const origin = request.headers.get("origin");
   const expected = new URL(process.env.AUTH_URL || request.url).origin;
   if (origin && origin !== expected)
