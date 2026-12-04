@@ -1,0 +1,159 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  STAFF
+  ADMIN
+}
+
+enum ReportStatus {
+  LOST
+  FOUND
+  RETURNED
+}
+
+enum ClaimStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id           String      @id @default(auto()) @map("_id") @db.ObjectId
+  name         String
+  email        String      @unique
+  passwordHash String      @default("")
+  role         Role        @default(USER)
+  active       Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+  items        Item[]
+  saves        SavedItem[]
+  claims       Claim[]     @relation("Claimant")
+  reviews      Claim[]     @relation("Reviewer")
+  images       Image[]
+  audits       AuditLog[]
+  accounts     Account[]
+}
+
+model Category {
+  id    String @id @default(auto()) @map("_id") @db.ObjectId
+  name  String @unique
+  items Item[]
+}
+
+model Item {
+  id          String       @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  description String
+  location    String
+  status      ReportStatus @default(LOST)
+  occurredAt  DateTime
+  image       String
+  ownerId     String       @db.ObjectId
+  owner       User         @relation(fields: [ownerId], references: [id])
+  categoryId  String       @db.ObjectId
+  category    Category     @relation(fields: [categoryId], references: [id])
+  tagIds      String[]     @db.ObjectId
+  tags        Tag[]        @relation(fields: [tagIds], references: [id])
+  saves       SavedItem[]
+  claims      Claim[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([ownerId])
+  @@index([categoryId, status])
+  @@index([createdAt])
+}
+
+model Tag {
+  id      String   @id @default(auto()) @map("_id") @db.ObjectId
+  name    String   @unique
+  itemIds String[] @db.ObjectId
+  items   Item[]   @relation(fields: [itemIds], references: [id])
+}
+
+model SavedItem {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  itemId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id])
+  item      Item     @relation(fields: [itemId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([userId, itemId])
+  @@index([itemId])
+}
+
+model Claim {
+  id         String      @id @default(auto()) @map("_id") @db.ObjectId
+  itemId     String      @db.ObjectId
+  claimantId String      @db.ObjectId
+  reviewerId String?     @db.ObjectId
+  item       Item        @relation(fields: [itemId], references: [id])
+  claimant   User        @relation("Claimant", fields: [claimantId], references: [id])
+  reviewer   User?       @relation("Reviewer", fields: [reviewerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  message    String
+  status     ClaimStatus @default(PENDING)
+  reviewNote String      @default("")
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  @@unique([itemId, claimantId])
+  @@index([claimantId])
+  @@index([status])
+}
+
+model ContactMessage {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  email     String
+  message   String
+  resolved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Image {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  ownerId   String   @db.ObjectId
+  owner     User     @relation(fields: [ownerId], references: [id])
+  data      Bytes
+  mime      String
+  createdAt DateTime @default(now())
+
+  @@index([ownerId])
+}
+
+model AuditLog {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  actorId   String   @db.ObjectId
+  actor     User     @relation(fields: [actorId], references: [id])
+  action    String
+  targetId  String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model Account {
+  id                String @id @default(auto()) @map("_id") @db.ObjectId
+  userId            String @db.ObjectId
+  user              User   @relation(fields: [userId], references: [id])
+  provider          String
+  providerAccountId String
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model RateLimit {
+  id        String   @id @map("_id")
+  count     Int      @default(0)
+  expiresAt DateTime
+}

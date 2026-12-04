@@ -1,0 +1,179 @@
+CS4032 Web Programming — Semester Project: Full-Stack Next.js
+Application
+Overview
+Each group turns its Assignment 3 frontend into a complete full-stack Next.js application. It needs a real
+database, API endpoints, Server Components, login and logout, role-based authorisation, and
+middleware.
+Item Details
+Course CS4032 Web Programming, BS Cyber Security, Semester
+
+4, Fall 2026
+
+Groups The same groups of 3 as Assignment 3 (50 groups)
+Total marks 100, plus up to 10 bonus
+Final submission and demo Due Dec 06, 11:59 PM
+
+Project concept
+Keep your Assignment 3 topic and UI, and replace the mock data with a real backend.
+Your app must have at least two roles with different permissions. For example:
+Topic (from A3
+list)
+
+Regular user can Admin / staff can
+
+Clothing store Browse, keep a cart, place
+orders, see own order history
+
+Add/edit/delete products, see all orders, change
+order status
+
+Doctor
+appointment
+booking
+
+Book, reschedule and cancel
+own appointments
+
+Manage doctors and time slots, see all bookings
+
+Online course
+platform
+
+Enrol, track progress, review a
+course
+
+Create courses and lessons; instructors edit only
+their own courses
+
+Job board Apply to jobs, track applications Employers post and manage their own jobs;
+
+admin moderates all
+
+Event ticketing Buy tickets, see own tickets Organisers create events and see attendees;
+
+admin approves events
+
+A third role, such as seller, instructor, employer or organiser, is worth bonus marks if it has its own
+pages and permissions.
+
+What changes from Assignment 3
+• Mock data in data/*.ts → PostgreSQL tables through Prisma
+• Fake form submissions → Server Components or API calls that save data
+• Public pages only → public, logged-in and admin-only areas
+• State that resets on refresh → data that persists and is tied to the logged-in user
+Architecture
+Every app follows the same request path. The proxy turns away users who aren't logged in before a page
+loads. Each Server Component and Route Handler then checks the session and role again before it
+touches the database.
+Required features
+The stack is Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, Prisma and MongoDB. Every
+item below is required unless marked bonus.
+1. Database and models
+• ☐ MongoDB database, local or hosted (MongoDB cloud or Compass).
+• ☐ A Prisma schema with at least 5 models, including User (with a role field) and your topic's
+main entities.
+• ☐ At least one one-to-many and one many-to-many relation, for example User → Orders and
+Order ↔ Products.
+• ☐ Migrations committed in prisma/migrations, and a seed script (prisma/seed.ts) that
+creates an admin account, a normal user and at least 20 records.
+• ☐ One shared Prisma Client instance (lib/prisma.ts), not a new client per request.
+2. API endpoints (Route Handlers)
+• ☐ At least 8 endpoints under app/api/, covering full CRUD (GET list, GET by id, POST,
+PUT/PATCH, DELETE) for your main entity.
+• ☐ At least one dynamic endpoint, for example app/api/products/[id]/route.ts.
+• ☐ Correct status codes: 200/201 on success, 400 for invalid input, 401 when not logged in, 403
+when logged in but not allowed, 404 when not found, 500 for server errors.
+• ☐ A consistent JSON error shape, for example { "error": "Product not found" }.
+• ☐ At least one list endpoint with query parameters for search, filter or pagination, for example
+?q=shirt&page=2.
+3. Server Components and Server Actions
+• ☐ Pages read data directly from the database in Server Components
+• ☐ At least 3 Server Component ('use server') that create, update or delete data from forms
+• ☐ Client Components are used only where interactivity is needed. Form feedback uses
+• ☐ loading.tsx and error.tsx for the main data routes.
+
+4. Authentication
+• ☐ Register page that creates a user with a hashed password (bcrypt or argon2). Plain-text
+passwords mean zero marks for this section.
+• ☐ Login with email and password (Credentials provider).
+• ☐ Logout that ends the session and redirects to the home page.
+• ☐ Duplicate email, wrong password and empty fields all show clear error messages.
+5. Authorisation (role-based access)
+• ☐ At least 2 roles, for example USER and ADMIN, stored in the database.
+• ☐ An admin dashboard (/admin) that only admins can open.
+• ☐ Ownership checks: a user can view, edit or delete only their own data (orders, bookings,
+posts). Changing the ID in the URL must not show another user's record.
+• ☐ Every protected Route Handler and Server Action checks the session and role on the server
+itself. Hiding a button in the UI is not authorisation.
+6. Proxy (middleware)
+• ☐ A proxy.ts in the project root (or src/) with a matcher config.
+• ☐ Logged-out users opening /dashboard/* or /admin/* are redirected to /login, with a
+callbackUrl that returns them to the page they wanted after login.
+• ☐ Logged-in users opening /login or /register are redirected to their dashboard.
+• ☐ Non-admins opening /admin/* are redirected or shown a 403 page.
+• ☐ The proxy is the first check, not the only one. Authorisation must still happen in each Route
+Handler and Server Components
+7. Validation, errors and security
+• ☐ All input is validated
+• ☐ Secrets (DATABASE_URL, AUTH_SECRET, OAuth keys) live in .env, which is in .gitignore.
+Commit a .env.example with placeholder values instead.
+• ☐ No password hashes or other sensitive fields in API responses. Use Prisma select to choose
+the fields you return.
+• ☐ Friendly error pages, and no stack traces shown to users.
+8. Bonus features (up to +10 in total)
+• ☐ OAuth login (+3)
+• ☐ A third role with its own pages and permissions (+2)
+• ☐ Image upload for records, for example with UploadThing or Cloudinary (+2)
+• ☐ An AI feature with the Vercel AI SDK, such as a product Q&A chatbot or smart search over
+your data (+3)
+• ☐ Deployed on Vercel with a hosted database, the live link working at grading time (+3)
+
+Submission
+The group leader submits once for each milestone on the course portal. Name the final zip
+Project_G<group no>_<roll1>_<roll2>_<roll3>.zip, and leave out node_modules, .next and
+.env.
+The zip and repository must contain
+• ☐ Full source code. The GitHub/GitLab repo
+• ☐ prisma/schema.prisma, the migrations and prisma/seed.ts
+• ☐ .env.example listing every variable the app needs, with placeholder values
+• ☐ docs/erd.png: the final ERD
+• ☐ API documentation: an exported Postman/Thunder Client collection, or a table in the
+README listing each endpoint's method, path, auth required, role, request body and response
+The README must include
+• ☐ Group number, topic, and each member's name and roll number
+• ☐ Setup steps: npm install, copy .env.example to .env, npx prisma migrate dev, npx
+prisma db seed, npm run dev
+• ☐ Test logins for each role, for example admin@test.com / Admin@123 and user@test.com /
+User@123
+• ☐ A table of routes and endpoints showing which are public, which need login, and which are
+admin-only
+• ☐ A contribution table showing who built what
+• ☐ Links to the video, the live deployment (if claimed) and the repo
+• ☐ AI tools used, if any, and what for
+Video demo (12 to 15 minutes, all 3 members speak)
+The format and Google Drive rules are the same as Assignment 3. Use MP4 at 720p or higher. If the file
+is too big for the portal, upload it to Google Drive with sharing set to Anyone with the link, Viewer, and
+test the link in an incognito window. A link that asks for access gets zero video marks. Cover:
+1. Introduction, roles and who built what (1 min)
+2. Register, login and logout; a wrong password; then a protected page opened while logged out,
+showing the redirect (2–3 min)
+3. The main features as a user, then as an admin (3–4 min)
+4. Authorisation tests: a user trying /admin, a user changing an ID in the URL to see another user's
+record, and an API call without a session returning 401/403 in Postman (2 min)
+5. Code walkthrough, each member explaining their part: the Prisma schema, one Route Handler,
+one Server Action, the auth config and proxy.ts (4–5 min)
+6. The database in Prisma Studio, showing that passwords are hashed (1 min)
+
+Academic integrity, AI tools and late submission
+• AI coding assistants are allowed, but every member must understand and be able to explain
+each line they present. List the tools you used in the README. Code you can't explain in the viva
+is treated as not your work.
+• Starter kits and boilerplates (SaaS starters, ready-made auth templates) are not allowed.
+Libraries are fine; a pre-built app is not.
+• Copying from another group or past students gets zero for every group involved and is reported
+under the university's plagiarism policy.
+Useful references
+• Next.js docs: Proxy
+• Next.js docs: migrating from middleware to proxy
+• Auth.js: upgrade guide to v5
+• Better Auth announcement: Auth.js is now part of Better Auth

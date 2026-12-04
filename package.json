@@ -1,0 +1,58 @@
+{
+  "name": "campus-find-project",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --webpack -p 3001",
+    "build": "prisma generate && next build --webpack",
+    "start": "next start -p 3001",
+    "lint": "eslint",
+    "test:e2e": "playwright test",
+    "typecheck": "prisma generate && tsc --noEmit",
+    "postinstall": "prisma generate",
+    "db:push": "prisma db push",
+    "db:seed": "prisma db seed",
+    "db:local": "tsx scripts/local-mongo.ts",
+    "db:studio": "prisma studio",
+    "setup:env": "node scripts/setup-env.mjs",
+    "package": "python scripts/package-submission.py"
+  },
+  "dependencies": {
+    "@ai-sdk/openai": "^2.0.0",
+    "@prisma/client": "6.19.0",
+    "ai": "^5.0.0",
+    "bcryptjs": "^3.0.3",
+    "mongodb": "^6.20.0",
+    "next": "16.4.6",
+    "next-auth": "^5.0.0-beta.32",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@tailwindcss/postcss": "^4.3.3",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "dotenv": "^17.2.0",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "mongodb-memory-server": "^10.3.0",
+    "prettier": "^3.10.1",
+    "prisma": "6.19.0",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.20.0",
+    "typescript": "^5"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "overrides": {
+    "undici": "6.29.2",
+    "@fastify/busboy": "3.2.7",
+    "deepmerge-ts": "8.0.2",
+    "effect": "3.22.6"
+  }
+}
