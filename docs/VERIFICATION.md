@@ -20,6 +20,7 @@ After the Atlas network entry became Active, the deployed smoke test passed:
 - Credentials login: /api/me returned HTTP 200 with USER role.
 - USER /api/admin/users: 403.
 - Logout: subsequent /api/me returned 401.
+- Real browser sign-in and dedicated page checks passed for USER (/dashboard), STAFF (/staff), and ADMIN (/admin).
 
 Public production URL: https://campusfind-g01-project.vercel.app
 
